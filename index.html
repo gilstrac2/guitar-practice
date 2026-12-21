@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14161a">
+<title>Guitar Practice</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="app">
+  <header class="top">
+    <nav class="tabs" role="tablist">
+      <button class="tab" role="tab" data-tab="metronome">Metronome</button>
+      <button class="tab" role="tab" data-tab="scales">Scales</button>
+    </nav>
+    <div class="top-actions">
+      <button id="themeBtn" class="icon-btn" title="Light / dark">◐</button>
+      <button id="fullBtn" class="icon-btn" title="Fullscreen">⛶</button>
+    </div>
+  </header>
+
+  <div id="view-metronome" class="view">
+
+  <section class="beats" id="beats" aria-label="Beats (tap a beat to change accent)"></section>
+  <p class="hint">Tap a beat to cycle: accent → normal → mute</p>
+
+  <section class="tempo">
+    <div class="bpm-row">
+      <button class="step" data-step="-5">−5</button>
+      <button class="step" data-step="-1">−1</button>
+      <div class="bpm-display">
+        <input id="bpmInput" type="number" min="20" max="300" inputmode="numeric" aria-label="BPM">
+        <span class="bpm-label">BPM</span>
+        <span id="tempoName" class="tempo-name"></span>
+      </div>
+      <button class="step" data-step="1">+1</button>
+      <button class="step" data-step="5">+5</button>
+    </div>
+    <input id="bpmSlider" type="range" min="20" max="300" aria-label="Tempo slider">
+  </section>
+
+  <section class="main-controls">
+    <button id="tapBtn" class="secondary">Tap</button>
+    <button id="playBtn" class="play">▶ Start</button>
+    <button id="countInBtn" class="secondary toggle" aria-pressed="false" title="One bar count-in before the speed trainer / timer starts">Count-in</button>
+  </section>
+  <p class="status" id="status"></p>
+
+  <section class="panel grid">
+    <label>Beats per bar
+      <select id="beatsSel"></select>
+    </label>
+    <label>Subdivision
+      <select id="subdivSel">
+        <option value="1">♩ None</option>
+        <option value="2">♪♪ 8ths</option>
+        <option value="3">Triplets</option>
+        <option value="4">16ths</option>
+        <option value="swing">Swing 8ths</option>
+      </select>
+    </label>
+    <label>Sound
+      <select id="soundSel">
+        <option value="click">Click</option>
+        <option value="wood">Woodblock</option>
+        <option value="beep">Beep</option>
+        <option value="hat">Hi-hat</option>
+      </select>
+    </label>
+    <label>Volume
+      <input id="volSlider" type="range" min="0" max="100">
+    </label>
+    <label>Subdivision volume
+      <input id="subVolSlider" type="range" min="0" max="100">
+    </label>
+    <label class="check"><input id="flashChk" type="checkbox"> Flash screen on beat 1</label>
+  </section>
+
+  <details class="panel" id="trainerPanel">
+    <summary>Speed trainer</summary>
+    <p class="small">Start slow and step up automatically, like working a hard section up to recording tempo.</p>
+    <div class="grid">
+      <label>Start BPM <input id="trStart" type="number" min="20" max="300"></label>
+      <label>Target BPM <input id="trTarget" type="number" min="20" max="300"></label>
+      <label>Increase by <input id="trStep" type="number" min="1" max="50"></label>
+      <label>Every N bars <input id="trBars" type="number" min="1" max="64"></label>
+    </div>
+    <label class="check"><input id="trEnable" type="checkbox"> Use speed trainer when I press Start</label>
+  </details>
+
+  <details class="panel" id="timerPanel">
+    <summary>Timer</summary>
+    <div class="grid">
+      <label>Stop after (minutes, 0 = off) <input id="timerMin" type="number" min="0" max="180" step="0.5"></label>
+    </div>
+    <p class="small" id="timerLeft"></p>
+  </details>
+
+  <details class="panel" id="presetPanel">
+    <summary>Presets</summary>
+    <div class="preset-row">
+      <input id="presetName" type="text" placeholder="e.g. Kryptonite chorus" maxlength="40">
+      <button id="savePreset" class="secondary">Save</button>
+    </div>
+    <ul id="presetList" class="preset-list"></ul>
+  </details>
+
+  <details class="panel">
+    <summary>Keyboard shortcuts</summary>
+    <ul class="small keys">
+      <li><kbd>Space</kbd> start / stop</li>
+      <li><kbd>↑</kbd> <kbd>↓</kbd> tempo ±1, with <kbd>Shift</kbd> ±5</li>
+      <li><kbd>T</kbd> tap tempo</li>
+      <li><kbd>F</kbd> fullscreen</li>
+    </ul>
+  </details>
+  </div>
+
+  <div id="view-scales" class="view" hidden>
+    <section class="mini-transport">
+      <button class="mstep" data-step="-5">−5</button>
+      <button class="mstep" data-step="-1">−1</button>
+      <div class="mini-bpm"><span id="miniBpm">80</span><small>BPM</small></div>
+      <button class="mstep" data-step="1">+1</button>
+      <button class="mstep" data-step="5">+5</button>
+      <button id="miniPlay" class="play mini-play">▶ Start</button>
+      <span id="miniPulse" class="pulse" aria-hidden="true"></span>
+    </section>
+
+    <section class="panel today" id="todayPanel"></section>
+
+    <section class="panel">
+      <div class="grid three">
+        <label>Key <select id="scKey"></select></label>
+        <label class="span2">Scale <select id="scScale"></select></label>
+      </div>
+      <div class="shape-row" id="shapeRow" role="group" aria-label="Shape"></div>
+      <p class="small" id="scDesc"></p>
+      <div class="board-wrap" id="boardWrap"></div>
+      <div class="legend small" id="legend"></div>
+      <div class="seg-row">
+        <div class="seg" id="viewSeg">
+          <button data-v="shape">Shape</button><button data-v="today">Today's 3</button><button data-v="neck">Full neck</button>
+        </div>
+        <div class="seg" id="labelSeg">
+          <button data-l="int">Intervals</button><button data-l="note">Notes</button><button data-l="none">Dots</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Play along</h2>
+      <p class="small">Press Start. The note to play lights up on each click, so you can follow the shape in time.</p>
+      <div class="grid">
+        <label>Notes per click
+          <select id="scNpb">
+            <option value="1">1 (quarters)</option>
+            <option value="2">2 (8ths)</option>
+            <option value="3">3 (triplets)</option>
+            <option value="4">4 (16ths)</option>
+          </select>
+        </label>
+        <label>Pattern
+          <select id="scPattern">
+            <option value="updown">Up and down</option>
+            <option value="g3">Groups of 3</option>
+            <option value="g4">Groups of 4</option>
+            <option value="thirds">Thirds</option>
+          </select>
+        </label>
+        <label class="check"><input id="scHear" type="checkbox"> Hear the notes</label>
+        <label class="check"><input id="scCycle" type="checkbox"> Move through today's 3 shapes (one pass each)</label>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Clean tempo log</h2>
+      <p class="small">When you play the shape 3 times in a row with no mistakes, log it. This is your speed record per shape.</p>
+      <button id="logBtn" class="secondary wide-btn"></button>
+      <table class="log-table" id="logTable"></table>
+    </section>
+
+    <section class="panel" id="stepsPanel">
+      <h2>Today's practice steps</h2>
+      <ol class="steps" id="steps"></ol>
+    </section>
+
+    <section class="panel" id="techPanel"></section>
+  </div>
+</main>
+<div id="flash" class="flash"></div>
+<script src="app.js"></script>
+<script src="scales.js"></script>
+</body>
+</html>
