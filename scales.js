@@ -135,6 +135,7 @@ function buildSeq(shape) {
   seq = sequence(notesFor(shape), SC.pattern);
 }
 GP.Hooks.beat = (t, beatDur) => {
+  queue.push({ t, pulse: true });
   if (currentTab() !== 'scales') return;
   if (!seq) buildSeq(SC.shape);
   for (let i = 0; i < SC.npb; i++) {
@@ -147,7 +148,6 @@ GP.Hooks.beat = (t, beatDur) => {
     if (SC.hear) pluck(at, note.p);
     queue.push({ t: at, id: note.id, shape: seqShape });
   }
-  queue.push({ t, pulse: true });
 };
 GP.Hooks.frame = now => {
   let item = null, pulse = false;
@@ -194,12 +194,25 @@ function boardSVG() {
   } else {
     a = 0; b = Math.min(22, Math.max(15, Math.max(...fs) + 1));
   }
+  const pcs = scalePcs(SC.scale, SC.key), dots = [];
+  for (let s = 0; s < 6; s++) for (let f = a; f <= b; f++) {
+    const pc = (TUNING[s] + f) % 12;
+    if (!pcs.has(pc)) continue;
+    const id = `${s}-${f}`, semis = pcs.get(pc), n = inShape.get(id);
+    const cls = n ? (semis === 0 ? 'root' : n.blue ? 'blue' : 'in') : others.has(id) ? 'other' : 'ghost';
+    const label = cls === 'ghost' ? '' : SC.label === 'int' ? intLabel(sc, semis) : SC.label === 'note' ? NOTES[pc] : '';
+    dots.push({ s, f, cls, label });
+  }
+  return drawBoard(a, b, SC.view === 'neck' ? 'wide' : SC.view === 'today' ? 'mid' : '', `${sc.name} shape ${SC.shape} fretboard`, dots);
+}
+// Draws frets a..b with the given dots: [{s, f, cls, label}]. Each dot gets data-id "s-f" for highlighting.
+function drawBoard(a, b, extraCls, aria, dots) {
   const fw = 58, gap = 30, left = 26, top = 22, cols = b - a + 1;
   const W = left + cols * fw + 8, H = top + gap * 5 + 40;
   const y = s => top + (5 - s) * gap;
   const x = f => left + (f - a + 0.5) * fw;
   const boardX = a === 0 ? left + fw : left;
-  let o = `<svg data-a="${a}" viewBox="0 0 ${W} ${H}" class="board ${SC.view === 'neck' ? 'wide' : SC.view === 'today' ? 'mid' : ''}" role="img" aria-label="${SCALES[SC.scale].name} shape ${SC.shape} fretboard">`;
+  let o = `<svg data-a="${a}" viewBox="0 0 ${W} ${H}" class="board ${extraCls}" role="img" aria-label="${aria}">`;
   o += `<rect x="${boardX}" y="${top - 12}" width="${left + cols * fw - boardX}" height="${gap * 5 + 24}" class="wood" rx="3"/>`;
   for (let i = 0; i < cols; i++) {
     const f = a + i, cx = x(f);
@@ -213,16 +226,9 @@ function boardSVG() {
     o += `<line x1="${boardX}" x2="${left + cols * fw}" y1="${y(s)}" y2="${y(s)}" class="string" stroke-width="${2.4 - s * 0.3}"/>`;
     o += `<text x="10" y="${y(s) + 4}" class="sname">${STRING_NAMES[s]}</text>`;
   }
-  const pcs = scalePcs(SC.scale, SC.key);
-  for (let s = 0; s < 6; s++) for (let f = a; f <= b; f++) {
-    const pc = (TUNING[s] + f) % 12;
-    if (!pcs.has(pc)) continue;
-    const id = `${s}-${f}`, semis = pcs.get(pc), n = inShape.get(id);
-    const cls = n ? (semis === 0 ? 'root' : n.blue ? 'blue' : 'in') : others.has(id) ? 'other' : 'ghost';
-    const label = SC.label === 'int' ? intLabel(sc, semis) : SC.label === 'note' ? NOTES[pc] : '';
-    const r = cls === 'ghost' ? 9 : 12.5;
-    o += `<g class="note ${cls}" data-id="${id}"><circle cx="${x(f)}" cy="${y(s)}" r="${r}"/>`;
-    if (label && cls !== 'ghost') o += `<text x="${x(f)}" y="${y(s) + 4}">${label}</text>`;
+  for (const d of dots) {
+    o += `<g class="note ${d.cls}" data-id="${d.s}-${d.f}"><circle cx="${x(d.f)}" cy="${y(d.s)}" r="${d.cls === 'ghost' ? 9 : 12.5}"/>`;
+    if (d.label) o += `<text x="${x(d.f)}" y="${y(d.s) + 4}">${d.label}</text>`;
     o += `</g>`;
   }
   return o + '</svg>';
@@ -349,8 +355,9 @@ function currentTab() { return localStorage.getItem(TAB_KEY) || 'metronome'; }
 function showTab(t) {
   localStorage.setItem(TAB_KEY, t);
   document.querySelectorAll('.tab').forEach(b => { b.classList.toggle('sel', b.dataset.tab === t); b.setAttribute('aria-selected', b.dataset.tab === t); });
-  $('view-metronome').hidden = t !== 'metronome';
-  $('view-scales').hidden = t !== 'scales';
+  document.querySelectorAll('.view').forEach(v => { v.hidden = v.id !== `view-${t}`; });
+  $('miniTransport').hidden = t === 'metronome';
+  GP.onTab?.(t);
   queue = []; resetSeq(); setActive(null);
 }
 
@@ -378,5 +385,6 @@ function init() {
   render();
 }
 function todayShapesFor(scale) { const prev = SC.scale; SC.scale = scale; const t = todayShapes(); SC.scale = prev; return t; }
+Object.assign(GP, { drawBoard, pluck, NOTES, TUNING, currentTab, todayStr: today });
 init();
 })();

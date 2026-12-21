@@ -16,12 +16,23 @@
     <nav class="tabs" role="tablist">
       <button class="tab" role="tab" data-tab="metronome">Metronome</button>
       <button class="tab" role="tab" data-tab="scales">Scales</button>
+      <button class="tab" role="tab" data-tab="riffs">Riffs</button>
     </nav>
     <div class="top-actions">
       <button id="themeBtn" class="icon-btn" title="Light / dark">◐</button>
       <button id="fullBtn" class="icon-btn" title="Fullscreen">⛶</button>
     </div>
   </header>
+
+  <section class="mini-transport" id="miniTransport" hidden>
+    <button class="mstep" data-step="-5">−5</button>
+    <button class="mstep" data-step="-1">−1</button>
+    <div class="mini-bpm"><span id="miniBpm">80</span><small>BPM</small></div>
+    <button class="mstep" data-step="1">+1</button>
+    <button class="mstep" data-step="5">+5</button>
+    <button id="miniPlay" class="play mini-play">▶ Start</button>
+    <span id="miniPulse" class="pulse" aria-hidden="true"></span>
+  </section>
 
   <div id="view-metronome" class="view">
 
@@ -121,15 +132,6 @@
   </div>
 
   <div id="view-scales" class="view" hidden>
-    <section class="mini-transport">
-      <button class="mstep" data-step="-5">−5</button>
-      <button class="mstep" data-step="-1">−1</button>
-      <div class="mini-bpm"><span id="miniBpm">80</span><small>BPM</small></div>
-      <button class="mstep" data-step="1">+1</button>
-      <button class="mstep" data-step="5">+5</button>
-      <button id="miniPlay" class="play mini-play">▶ Start</button>
-      <span id="miniPulse" class="pulse" aria-hidden="true"></span>
-    </section>
 
     <section class="panel today" id="todayPanel"></section>
 
@@ -191,9 +193,38 @@
 
     <section class="panel" id="techPanel"></section>
   </div>
+
+  <div id="view-riffs" class="view" hidden>
+    <section class="panel">
+      <h2>Pick a riff</h2>
+      <div class="riff-list" id="riffList"></div>
+    </section>
+    <section class="panel">
+      <div class="riff-head">
+        <div><h2 id="riffName"></h2><p class="small" id="riffMeta"></p></div>
+        <button id="riffTempo" class="link-btn"></button>
+      </div>
+      <p class="small" id="riffTip"></p>
+      <div class="board-wrap" id="riffBoard"></div>
+      <div class="tab-wrap" id="riffTab"></div>
+      <div class="seg-row">
+        <div class="seg" id="riffLabelSeg">
+          <button data-l="fret">Fret numbers</button><button data-l="note">Notes</button><button data-l="none">Dots</button>
+        </div>
+        <label class="check inline"><input id="riffHear" type="checkbox"> Hear the riff</label>
+      </div>
+      <p class="small">Press Start. The fretboard and the tab light up on each note and the riff loops. Start slow, and only speed up when it's clean.</p>
+    </section>
+    <section class="panel">
+      <h2>Clean tempo log</h2>
+      <button id="riffLogBtn" class="secondary wide-btn"></button>
+      <table class="log-table" id="riffLogTable"></table>
+    </section>
+  </div>
 </main>
 <div id="flash" class="flash"></div>
 <script src="app.js"></script>
 <script src="scales.js"></script>
+<script src="riffs.js"></script>
 </body>
 </html>

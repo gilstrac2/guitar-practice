@@ -131,3 +131,25 @@ h2{font-size:1rem;margin:0 0 6px}
 .steps .check{display:flex;flex-direction:row;align-items:center;gap:8px;color:var(--text);font-size:.95rem}
 .link-btn{margin-left:26px;background:none;border:1px solid var(--line);color:var(--beat);border-radius:8px;padding:5px 10px;cursor:pointer;font-size:.8rem}
 @media (max-width:420px){.tab{padding:8px 10px}.mstep{min-width:32px}}
+
+/* ---------- Riffs ---------- */
+[hidden]{display:none!important}
+.riff-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.riff-btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 10px;cursor:pointer;font-size:.9rem}
+.riff-btn small{color:var(--muted);font-size:.75rem}
+.riff-btn.sel{border-color:var(--beat);background:var(--beat);color:#fff}
+.riff-btn.sel small{color:rgba(255,255,255,.85)}
+.riff-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.riff-head p{margin:0}
+.riff-head .link-btn{margin:0;flex:none}
+.tab-wrap{overflow-x:auto;margin:10px -6px;padding:0 6px}
+.tab-svg{width:100%;height:auto;display:block}
+.tab-svg .tline{stroke:var(--muted);stroke-width:1}
+.tab-svg .tbar{stroke:var(--text);stroke-width:2}
+.tab-svg .tname,.tab-svg .tcount{fill:var(--muted);font-size:11px;text-anchor:middle}
+.tab-svg .tbg{fill:var(--panel)}
+.tab-svg .tfret{fill:var(--text);font-size:13px;font-weight:700;text-anchor:middle}
+.tab-svg .col{fill:transparent}
+.tab-svg .col.hit{fill:rgba(47,191,113,.35)}
+.panel label.check.inline{grid-column:auto;font-size:.85rem}
+@media (max-width:420px){.tab{padding:8px 8px;font-size:.85rem}.icon-btn{width:36px;height:36px}}

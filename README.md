@@ -22,8 +22,13 @@ Timing uses Web Audio lookahead scheduling, so it stays steady.
 - Weekly technique focus: alternate, legato, economy, hybrid, tapping, sweep
 - Clean tempo log: your best clean BPM per shape, saved on the device
 
+## Riffs
+- 10 original practice riffs: rock chugs, blues shuffle, pentatonic lick, metal gallop, funk 16ths, pedal tone picking, country hybrid picking, legato trills, open chord arpeggios, octaves
+- Shown on the fretboard and as tab with beat counts; the notes light up in time with the metronome and the riff loops (swing 8ths supported)
+- Optional sound, suggested tempo, clean tempo log per riff
+
 ## Roadmap
 2. Guided session (warm-up, technique, song work, review blocks)
 3. Song work: songs with target tempo, links, hard-section tempo ladder
 4. Progress log and charts
-5. Chords and riffs library
+5. Chords library
